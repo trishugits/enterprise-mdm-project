@@ -8,10 +8,14 @@ import org.junit.jupiter.api.MediaType;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.ObjectMapper;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -88,9 +92,10 @@ class CustomerControllerTest {
                 "9876543210",
                 CustomerStatus.ACTIVE
         );
+        Page<CustomerResponse> page = new PageImpl<>(List.of(response));
 
-        when(customerService.getAllCustomers())
-                .thenReturn(List.of(response));
+        when(customerService.getAllCustomers(any(Pageable.class)))
+                .thenReturn(page);
 
         mockMvc.perform(get("/customers"))
                 .andExpect(status().isOk())

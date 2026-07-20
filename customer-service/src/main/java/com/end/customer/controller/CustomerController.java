@@ -6,6 +6,8 @@ import com.end.customer.dto.CustomerResponse;
 import com.end.customer.entity.Customer;
 import com.end.customer.service.CustomerService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,7 +16,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/customers")
+@RequestMapping("/api/v1/customers")
 public class CustomerController {
 
     private final CustomerService customerService;
@@ -39,9 +41,10 @@ public class CustomerController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<CustomerResponse>>> getAllCustomers() {
+    public ResponseEntity<ApiResponse<Page<CustomerResponse>>> getAllCustomers(Pageable pageable) {
+
         return  ResponseEntity.ok().body(
-                ApiResponse.success("Customer fetched successfully", customerService.getAllCustomers())
+                ApiResponse.success("Customer fetched successfully", customerService.getAllCustomers(pageable))
         );
     }
 
