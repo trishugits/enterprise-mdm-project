@@ -1,5 +1,6 @@
 package com.end.customer.entity;
 
+import com.end.commonlibrary.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -14,7 +15,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Customer {
+public class Customer extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
@@ -31,9 +32,4 @@ public class Customer {
     private LocalDate dateOfBirth;
     @Enumerated(EnumType.STRING)
     private CustomerStatus status;
-    @Version
-    private Integer version;
-    private Instant createdAt;
-    private Instant updatedAt;
-
 }

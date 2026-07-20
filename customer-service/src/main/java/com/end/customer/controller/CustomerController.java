@@ -1,5 +1,6 @@
 package com.end.customer.controller;
 
+import com.end.commonlibrary.response.ApiResponse;
 import com.end.customer.dto.CreateCustomerRequest;
 import com.end.customer.dto.CustomerResponse;
 import com.end.customer.entity.Customer;
@@ -22,26 +23,32 @@ public class CustomerController {
         this.customerService = customerService;
     }
     @PostMapping
-    public ResponseEntity<CustomerResponse> createCustomer(@Valid @RequestBody CreateCustomerRequest createCustomerRequest) {
+    public ResponseEntity<ApiResponse<CustomerResponse>> createCustomer(@Valid @RequestBody CreateCustomerRequest createCustomerRequest) {
         CustomerResponse customerResponse = customerService.createCustomer(createCustomerRequest);
-        return ResponseEntity.status(HttpStatus.CREATED).body(customerResponse);
+        return ResponseEntity.status(HttpStatus.CREATED).body(
+                ApiResponse.success("Customer created successfully", customerResponse)
+        );
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<CustomerResponse> getCustomer(@PathVariable UUID id) {
+    public ResponseEntity<ApiResponse<CustomerResponse>> getCustomer(@PathVariable UUID id) {
         CustomerResponse customerResponse = customerService.getCustomer(id);
-        return ResponseEntity.ok().body(customerResponse);
+        return ResponseEntity.ok().body(
+                ApiResponse.success("Customer fetched successfully", customerResponse)
+        );
     }
 
     @GetMapping
-    public ResponseEntity<List<CustomerResponse>> getAllCustomers() {
-        return  ResponseEntity.ok().body(customerService.getAllCustomers());
+    public ResponseEntity<ApiResponse<List<CustomerResponse>>> getAllCustomers() {
+        return  ResponseEntity.ok().body(
+                ApiResponse.success("Customer fetched successfully", customerService.getAllCustomers())
+        );
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<CustomerResponse> deleteCustomer(@PathVariable UUID id) {
+    public ResponseEntity<ApiResponse<CustomerResponse>> deleteCustomer(@PathVariable UUID id) {
         customerService.deleteCustomer(id);
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok().body(ApiResponse.success("Customer deleted successfully"));
     }
 
 }

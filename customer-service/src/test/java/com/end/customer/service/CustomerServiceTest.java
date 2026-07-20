@@ -1,11 +1,11 @@
 package com.end.customer.service;
 
+import com.end.commonlibrary.exception.DuplicateResourceException;
+import com.end.commonlibrary.exception.ResourceNotFoundException;
 import com.end.customer.dto.CreateCustomerRequest;
 import com.end.customer.dto.CustomerResponse;
 import com.end.customer.entity.Customer;
 import com.end.customer.entity.CustomerStatus;
-import com.end.customer.exception.CustomerNotFoundException;
-import com.end.customer.exception.DuplicateCustomerException;
 import com.end.customer.mapper.CustomerMapper;
 import com.end.customer.repository.CustomerRepository;
 import com.end.customer.service.impl.CustomerServiceImpl;
@@ -17,7 +17,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -86,7 +85,7 @@ class CustomerServiceTest {
     void shouldThrowDuplicateEmailException() {
         when(customerRepository.existsByEmail(request.email())).thenReturn(true);
         assertThrows(
-                DuplicateCustomerException.class, () -> customerService.createCustomer(request)
+                DuplicateResourceException.class, () -> customerService.createCustomer(request)
         );
         verify(customerRepository, never()).save(any());
     }
@@ -106,7 +105,7 @@ class CustomerServiceTest {
         when(customerRepository.findById(id)).thenReturn(Optional.empty());
 
         assertThrows(
-                CustomerNotFoundException.class,
+                ResourceNotFoundException.class,
                 () -> customerService.getCustomer(id)
         );
     }
@@ -133,7 +132,7 @@ class CustomerServiceTest {
         UUID id = UUID.randomUUID();
         when(customerRepository.findById(id)).thenReturn(Optional.empty());
         assertThrows(
-                CustomerNotFoundException.class,
+                ResourceNotFoundException.class,
                 () -> customerService.deleteCustomer(id)
         );
     }

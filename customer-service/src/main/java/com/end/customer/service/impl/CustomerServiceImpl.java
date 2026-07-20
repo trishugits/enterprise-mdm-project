@@ -1,11 +1,11 @@
 package com.end.customer.service.impl;
 
+import com.end.commonlibrary.exception.DuplicateResourceException;
+import com.end.commonlibrary.exception.ResourceNotFoundException;
 import com.end.customer.dto.CreateCustomerRequest;
 import com.end.customer.dto.CustomerResponse;
 import com.end.customer.entity.Customer;
 import com.end.customer.entity.CustomerStatus;
-import com.end.customer.exception.CustomerNotFoundException;
-import com.end.customer.exception.DuplicateCustomerException;
 import com.end.customer.mapper.CustomerMapper;
 import com.end.customer.repository.CustomerRepository;
 import com.end.customer.service.CustomerService;
@@ -36,11 +36,11 @@ public class CustomerServiceImpl implements CustomerService {
         logger.info("Creating customer with email {}", request.email());
         if(customerRepository.existsByEmail(request.email())){
             logger.warn("Customer with email {} already exists", request.email());
-            throw new DuplicateCustomerException("Customer already exists");
+            throw new DuplicateResourceException("Customer ", "email", request.email());
         }
         if (customerRepository.existsByPhone(request.phone())) {
             logger.warn("Customer with phone {} already exists", request.phone());
-            throw new DuplicateCustomerException("Customer already exists");
+            throw new DuplicateResourceException("Customer", "phone", request.phone());
         }
         Customer customer = customerMapper.toEntity(request);
         customer.setStatus(CustomerStatus.ACTIVE);
@@ -52,7 +52,7 @@ public class CustomerServiceImpl implements CustomerService {
     @Override
     @Transactional
     public CustomerResponse getCustomer(UUID id) {
-        Customer customer = customerRepository.findById(id).orElseThrow(() -> new CustomerNotFoundException("Customer not found with id " + id));
+        Customer customer = customerRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("customer", id));
         return customerMapper.toResponse(customer);
     }
 
@@ -67,7 +67,7 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Override
     public void deleteCustomer(UUID id) {
-        Customer customer = customerRepository.findById(id).orElseThrow(() -> new CustomerNotFoundException("Customer not found by ID "+ id));
+        Customer customer = customerRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Customer", id));
         customerRepository.delete(customer);
     }
 }
